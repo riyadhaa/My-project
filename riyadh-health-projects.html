@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تجمع الرياض الصحي الأول - إدارة المشاريع</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a3a6b;
+    --primary-light: #2563ab;
+    --accent: #38bdf8;
+    --accent2: #0ea5e9;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #dbe4ef;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(135deg, #0f2044 0%, #1a3a6b 50%, #0c4a6e 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 420px;
+    text-align: center;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+  }
+  .login-logo {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), var(--primary-light));
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 36px;
+  }
+  .login-card h1 { color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .login-card p { color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 32px; }
+  .login-field { margin-bottom: 16px; text-align: right; }
+  .login-field label { display: block; color: rgba(255,255,255,0.7); font-size: 13px; margin-bottom: 8px; }
+  .login-field input, .login-field select {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: #fff; font-family: inherit; font-size: 14px;
+    outline: none; transition: border 0.2s;
+  }
+  .login-field input::placeholder { color: rgba(255,255,255,0.35); }
+  .login-field input:focus, .login-field select:focus { border-color: var(--accent); }
+  .login-field select option { background: #1a3a6b; color: #fff; }
+  .login-btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--accent2), var(--primary-light));
+    color: #fff; border: none; border-radius: 10px;
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 8px; transition: opacity 0.2s, transform 0.1s;
+  }
+  .login-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .login-error { color: #fca5a5; font-size: 13px; margin-top: 10px; display: none; }
+
+  /* ===== LAYOUT ===== */
+  #app { display: none; width: 100%; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w); min-height: 100vh;
+    background: linear-gradient(180deg, #0f2044 0%, #1a3a6b 100%);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; right: 0; bottom: 0;
+    z-index: 100; box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+  }
+  .sidebar-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-logo { display: flex; align-items: center; gap: 12px; }
+  .sidebar-logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--primary-light));
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .sidebar-logo-text h2 { color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .sidebar-logo-text p { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+  .sidebar-user {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent2); display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .user-info h4 { color: #fff; font-size: 13px; font-weight: 600; }
+  .user-info p { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+  .sidebar-nav { padding: 16px 12px; flex: 1; }
+  .nav-section { margin-bottom: 20px; }
+  .nav-section-label {
+    color: rgba(255,255,255,0.35); font-size: 10px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 500;
+    transition: all 0.2s; margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: rgba(56,189,248,0.2); color: var(--accent); }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .logout-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    color: rgba(255,255,255,0.5); font-size: 13px;
+    transition: all 0.2s; width: 100%;
+  }
+  .logout-btn:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+  /* MAIN */
+  .main {
+    margin-right: var(--sidebar-w);
+    flex: 1; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: #fff; padding: 0 28px;
+    height: 64px; display: flex; align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title h1 { font-size: 18px; font-weight: 700; color: var(--primary); }
+  .topbar-title p { font-size: 12px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 10px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent2); color: #fff; }
+  .btn-accent:hover { opacity: 0.85; }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-danger:hover { background: #fecaca; }
+
+  /* CONTENT */
+  .content { padding: 28px; flex: 1; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: #fff; border-radius: 14px; padding: 20px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    transition: box-shadow 0.2s;
+  }
+  .stat-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .stat-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .stat-icon.blue { background: #eff6ff; }
+  .stat-icon.green { background: #f0fdf4; }
+  .stat-icon.amber { background: #fffbeb; }
+  .stat-icon.red { background: #fef2f2; }
+  .stat-info h3 { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-info p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* CHART AREA */
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; margin-bottom: 24px; }
+  .chart-card {
+    background: #fff; border-radius: 14px; padding: 20px; border: 1px solid var(--border);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+
+  /* Donut chart */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { font-size: 12px; color: var(--text-muted); flex: 1; }
+  .legend-val { font-size: 13px; font-weight: 700; color: var(--text); }
+
+  /* Bar chart simple */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+  .bar-fill {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--accent2), var(--primary));
+    transition: height 0.5s;
+  }
+  .bar-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
+  .bar-val { font-size: 10px; color: var(--primary); font-weight: 700; margin-bottom: 3px; }
+
+  /* TABLE */
+  .table-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+  .table-toolbar {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .search-input {
+    flex: 1; padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 13px;
+    outline: none; background: var(--bg);
+    transition: border 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent2); background: #fff; }
+  .filter-select {
+    padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 13px;
+    outline: none; background: var(--bg); cursor: pointer;
+    color: var(--text);
+  }
+
+  .projects-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .projects-table th {
+    background: var(--bg); padding: 11px 16px;
+    text-align: right; font-weight: 600; color: var(--text-muted);
+    font-size: 12px; border-bottom: 1px solid var(--border);
+  }
+  .projects-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .projects-table tr:last-child td { border-bottom: none; }
+  .projects-table tr:hover td { background: #f8fafc; }
+
+  .project-name { font-weight: 600; color: var(--primary); }
+  .project-loc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .progress-bar {
+    width: 100px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+  .progress-fill.green { background: var(--success); }
+  .progress-fill.amber { background: var(--warning); }
+  .progress-fill.red { background: var(--danger); }
+  .progress-label { font-size: 12px; font-weight: 700; margin-top: 3px; }
+  .progress-label.green { color: var(--success); }
+  .progress-label.amber { color: var(--warning); }
+  .progress-label.red { color: var(--danger); }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 10px;
+    border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  .badge-blue { background: #eff6ff; color: #2563eb; }
+  .badge-green { background: #f0fdf4; color: #16a34a; }
+  .badge-amber { background: #fffbeb; color: #d97706; }
+  .badge-purple { background: #faf5ff; color: #7c3aed; }
+  .badge-gray { background: #f1f5f9; color: #64748b; }
+
+  .action-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: none;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all 0.15s;
+  }
+  .icon-btn.edit { background: #eff6ff; color: #2563eb; }
+  .icon-btn.edit:hover { background: #2563eb; color: #fff; }
+  .icon-btn.del { background: #fef2f2; color: var(--danger); }
+  .icon-btn.del:hover { background: var(--danger); color: #fff; }
+
+  /* VALUE */
+  .value-cell { font-weight: 600; color: var(--text); font-size: 13px; direction: ltr; text-align: right; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 32px;
+    width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); padding: 4px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .form-input, .form-select {
+    padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: inherit; font-size: 13px; outline: none; color: var(--text);
+    transition: border 0.2s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent2); }
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+  /* BLOCKED PROJECTS PAGE */
+  .blocked-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .blocked-card {
+    background: #fff; border-radius: 14px; padding: 20px; border: 1px solid var(--border);
+    border-right: 4px solid var(--danger);
+  }
+  .blocked-tag { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .blocked-name { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .blocked-reason {
+    font-size: 12px; padding: 6px 12px; background: #fef2f2;
+    border-radius: 6px; color: var(--danger); font-weight: 500; display: inline-block;
+  }
+  .blocked-meta { margin-top: 12px; display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); }
+
+  /* TOTALS */
+  .total-row {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-radius: 0 0 14px 14px;
+  }
+  .total-row .label { font-size: 14px; font-weight: 600; }
+  .total-row .value { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; direction: ltr; }
+
+  /* USERS PAGE */
+  .users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .user-card {
+    background: #fff; border-radius: 14px; padding: 24px 20px; border: 1px solid var(--border);
+    text-align: center;
+  }
+  .user-card-avatar {
+    width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: #fff;
+  }
+  .user-card h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .user-card .role { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .permission-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .perm-pill {
+    font-size: 11px; padding: 3px 10px; border-radius: 99px;
+    background: #eff6ff; color: var(--primary-light); font-weight: 500;
+  }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed; bottom: 24px; left: 24px;
+    background: var(--primary); color: #fff;
+    padding: 14px 20px; border-radius: 12px; font-size: 13px; font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; z-index: 999;
+  }
+  .notification.show { transform: translateY(0); opacity: 1; }
+  .notification.success { background: #16a34a; }
+  .notification.error { background: var(--danger); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* RESPONSIVE hint */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🏥</div>
+    <h1>تجمع الرياض الصحي الأول</h1>
+    <p>منصة إدارة مشاريع الشراكة</p>
+    <div class="login-field">
+      <label>اسم المستخدم</label>
+      <input type="text" id="loginUser" placeholder="أدخل اسم المستخدم">
+    </div>
+    <div class="login-field">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="أدخل كلمة المرور">
+    </div>
+    <div class="login-field">
+      <label>الصلاحية</label>
+      <select id="loginRole">
+        <option value="">اختر نوع المستخدم</option>
+        <option value="admin">مدير النظام</option>
+        <option value="manager">مدير المشاريع</option>
+        <option value="viewer">مشاهد فقط</option>
+      </select>
+    </div>
+    <button class="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+    <div class="login-error" id="loginError">بيانات الدخول غير صحيحة</div>
+    <p style="color:rgba(255,255,255,0.35);font-size:11px;margin-top:16px">
+      admin/admin123 | manager/mgr456 | viewer/view789
+    </p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🏥</div>
+        <div class="sidebar-logo-text">
+          <h2>تجمع الرياض الصحي الأول</h2>
+          <p>شركة الصحة القابضة</p>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">م</div>
+      <div class="user-info">
+        <h4 id="sidebarName">مستخدم</h4>
+        <p id="sidebarRole">الصلاحية</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">الرئيسية</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <span class="nav-icon">📊</span> لوحة التحكم
+        </div>
+        <div class="nav-item" onclick="showPage('projects')">
+          <span class="nav-icon">📋</span> قائمة المشاريع
+        </div>
+        <div class="nav-item" onclick="showPage('blocked')">
+          <span class="nav-icon">⚠️</span> المشاريع المتعثرة
+        </div>
+      </div>
+      <div class="nav-section" id="adminSection">
+        <div class="nav-section-label">الإدارة</div>
+        <div class="nav-item" onclick="showPage('users')">
+          <span class="nav-icon">👥</span> إدارة المستخدمين
+        </div>
+        <div class="nav-item" onclick="showPage('reports')">
+          <span class="nav-icon">📈</span> التقارير
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="logout-btn" onclick="doLogout()">
+        <span>🚪</span> تسجيل الخروج
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">لوحة التحكم</h1>
+        <p id="pageSubtitle">نظرة عامة على جميع المشاريع</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="addProjectBtn" onclick="openModal()">
+          ➕ إضافة مشروع جديد
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">📁</div>
+            <div class="stat-info">
+              <h3 id="stat-total">0</h3>
+              <p>إجمالي المشاريع</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-info">
+              <h3 id="stat-done">0</h3>
+              <p>مشاريع مكتملة</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber">🔄</div>
+            <div class="stat-info">
+              <h3 id="stat-progress">0</h3>
+              <p>قيد التنفيذ</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">⚠️</div>
+            <div class="stat-info">
+              <h3 id="stat-blocked">0</h3>
+              <p>متعثرة / لم تبدأ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="chart-card">
+            <div class="card-header">
+              <span class="card-title">القيمة التقديرية حسب المجموعة (مليون ريال)</span>
+            </div>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="card-header">
+              <span class="card-title">توزيع نسب الإنجاز</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 120 120" width="140" height="140">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#f1f5f9" stroke-width="18"/>
+                <circle id="donutDone" cx="60" cy="60" r="50" fill="none" stroke="#22c55e" stroke-width="18"
+                  stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+                  transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/>
+                <circle id="donutPartial" cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="18"
+                  stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+                  transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/>
+                <text x="60" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#1a3a6b" id="donutPct">0%</text>
+                <text x="60" y="70" text-anchor="middle" font-size="9" fill="#64748b">مكتملة</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item">
+                  <div class="legend-dot" style="background:#22c55e"></div>
+                  <span class="legend-label">مكتملة (100%)</span>
+                  <span class="legend-val" id="leg-done">0</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background:#f59e0b"></div>
+                  <span class="legend-label">جارية (1-99%)</span>
+                  <span class="legend-val" id="leg-partial">0</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background:#ef4444"></div>
+                  <span class="legend-label">لم تبدأ (0%)</span>
+                  <span class="legend-val" id="leg-zero">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="card-header" style="padding:16px 20px">
+            <span class="card-title">آخر المشاريع المضافة</span>
+          </div>
+          <table class="projects-table" id="recentTable">
+            <thead>
+              <tr>
+                <th>المشروع</th>
+                <th>الشريك</th>
+                <th>القيمة التقديرية</th>
+                <th>نسبة الإنجاز</th>
+                <th>نوع الشراكة</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROJECTS PAGE -->
+      <div class="page" id="page-projects">
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input type="text" class="search-input" placeholder="🔍 بحث في المشاريع..." id="searchInput" oninput="filterProjects()">
+            <select class="filter-select" id="filterProgress" onchange="filterProjects()">
+              <option value="">كل نسب الإنجاز</option>
+              <option value="100">مكتملة (100%)</option>
+              <option value="partial">جارية</option>
+              <option value="0">لم تبدأ (0%)</option>
+            </select>
+            <select class="filter-select" id="filterType" onchange="filterProjects()">
+              <option value="">كل أنواع الشراكة</option>
+              <option value="إنشاء">إنشاء</option>
+              <option value="تجهيز">تجهيز</option>
+              <option value="انتفاع">انتفاع</option>
+              <option value="تطوير">تطوير</option>
+            </select>
+          </div>
+          <table class="projects-table" id="projectsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المشروع</th>
+                <th>موقع الشراكة</th>
+                <th>الشريك</th>
+                <th>نوع الشراكة</th>
+                <th>القيمة التقديرية</th>
+                <th>نسبة الإنجاز</th>
+                <th>تاريخ البداية</th>
+                <th>مدة العقد</th>
+                <th id="actionsHeader">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="projectsTableBody"></tbody>
+          </table>
+          <div class="total-row">
+            <span class="label">💰 المجموع الكلي للقيمة التقديرية للشراكة</span>
+            <span class="value" id="grandTotal">0 ريال</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCKED PAGE -->
+      <div class="page" id="page-blocked">
+        <div class="blocked-grid" id="blockedGrid"></div>
+      </div>
+
+      <!-- USERS PAGE -->
+      <div class="page" id="page-users">
+        <div class="users-grid">
+          <div class="user-card">
+            <div class="user-card-avatar" style="background:linear-gradient(135deg,#1a3a6b,#2563ab)">م</div>
+            <h3>مدير النظام</h3>
+            <p class="role">admin / admin123</p>
+            <div class="permission-pills">
+              <span class="perm-pill">إضافة مشاريع</span>
+              <span class="perm-pill">تعديل</span>
+              <span class="perm-pill">حذف</span>
+              <span class="perm-pill">تحديث الإنجاز</span>
+              <span class="perm-pill">إدارة المستخدمين</span>
+            </div>
+          </div>
+          <div class="user-card">
+            <div class="user-card-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">م</div>
+            <h3>مدير المشاريع</h3>
+            <p class="role">manager / mgr456</p>
+            <div class="permission-pills">
+              <span class="perm-pill">إضافة مشاريع</span>
+              <span class="perm-pill">تعديل</span>
+              <span class="perm-pill">تحديث الإنجاز</span>
+            </div>
+          </div>
+          <div class="user-card">
+            <div class="user-card-avatar" style="background:linear-gradient(135deg,#64748b,#475569)">م</div>
+            <h3>مشاهد فقط</h3>
+            <p class="role">viewer / view789</p>
+            <div class="permission-pills">
+              <span class="perm-pill">عرض فقط</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS PAGE -->
+      <div class="page" id="page-reports">
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card">
+            <div class="stat-icon blue">💰</div>
+            <div class="stat-info">
+              <h3 id="rep-total-val" style="font-size:18px">0</h3>
+              <p>إجمالي القيمة التقديرية (ريال)</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">📊</div>
+            <div class="stat-info">
+              <h3 id="rep-avg">0%</h3>
+              <p>متوسط نسبة الإنجاز</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber">🏗️</div>
+            <div class="stat-info">
+              <h3 id="rep-insha">0</h3>
+              <p>مشاريع إنشاء وتجهيز</p>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-top:16px">
+          <div class="card-header">
+            <span class="card-title">القيمة التقديرية لأكبر 10 مشاريع (ريال)</span>
+          </div>
+          <div id="top10Report" style="padding-bottom:8px"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- MODAL: Add/Edit Project -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة مشروع جديد</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">اسم المشروع *</label>
+        <input type="text" class="form-input" id="f-name" placeholder="اسم المشروع">
+      </div>
+      <div class="form-group">
+        <label class="form-label">موقع الشراكة *</label>
+        <input type="text" class="form-input" id="f-loc" placeholder="مثال: مستشفى الحريق">
+      </div>
+      <div class="form-group">
+        <label class="form-label">الشريك *</label>
+        <input type="text" class="form-input" id="f-partner" placeholder="اسم الشريك">
+      </div>
+      <div class="form-group">
+        <label class="form-label">نوع الشراكة</label>
+        <select class="form-select" id="f-type">
+          <option>إنشائي</option>
+          <option>انشاء -تجهيز</option>
+          <option>إنشاء وتجهيز</option>
+          <option>انتفاع</option>
+          <option>تطوير</option>
+          <option>تجهيز</option>
+          <option>تدريب</option>
+          <option>عيني</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">القيمة التقديرية (ريال) *</label>
+        <input type="number" class="form-input" id="f-value" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">نسبة الإنجاز (%)</label>
+        <input type="number" class="form-input" id="f-progress" min="0" max="100" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">تاريخ البداية</label>
+        <input type="number" class="form-input" id="f-year" placeholder="2024">
+      </div>
+      <div class="form-group">
+        <label class="form-label">مدة العقد</label>
+        <input type="text" class="form-input" id="f-duration" placeholder="سنتين / 6 أشهر">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">ملاحظات</label>
+        <input type="text" class="form-input" id="f-notes" placeholder="ملاحظات إضافية">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveProject()">💾 حفظ المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<script>
+// ========== USERS ==========
+const USERS = {
+  'admin':   { pass: 'admin123', role: 'admin',   name: 'مدير النظام',   roleLabel: 'مدير النظام' },
+  'manager': { pass: 'mgr456',   role: 'manager', name: 'مدير المشاريع', roleLabel: 'مدير المشاريع' },
+  'viewer':  { pass: 'view789',  role: 'viewer',  name: 'مشاهد',         roleLabel: 'مشاهد فقط' },
+};
+
+let currentUser = null;
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const r = document.getElementById('loginRole').value;
+  const err = document.getElementById('loginError');
+  if (USERS[u] && USERS[u].pass === p && USERS[u].role === r) {
+    currentUser = { username: u, ...USERS[u] };
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('sidebarName').textContent = currentUser.name;
+    document.getElementById('sidebarRole').textContent = currentUser.roleLabel;
+    document.getElementById('sidebarAvatar').textContent = currentUser.name[0];
+    // Hide admin nav for non-admins
+    if (currentUser.role !== 'admin') {
+      document.getElementById('adminSection').style.display = 'none';
+    }
+    // Hide add/edit/delete for viewers
+    if (currentUser.role === 'viewer') {
+      document.getElementById('addProjectBtn').style.display = 'none';
+      document.getElementById('actionsHeader').style.display = 'none';
+    }
+    err.style.display = 'none';
+    initDashboard();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginRole').value = '';
+}
+
+// ========== DATA ==========
+let projects = [
+  // Page 1
+  { id:1, name:'مبنى الكلى بسعة 15 سرير', loc:'مستشفى الحريق', partner:'سعود بن مشاري الهزاني', type:'إنشائي', value:4000000, progress:100, year:2017, duration:'سنتين', notes:'' },
+  { id:2, name:'مبنى الطوارىء', loc:'مستشفى الرين', partner:'ملهي بن سلامة بن سعيدان', type:'انشاء -تجهيز', value:26000000, progress:100, year:2017, duration:'سنتين', notes:'' },
+  { id:3, name:'مبنى الكلى', loc:'مستشفى الرين', partner:'ملهي بن سلامة بن سعيدان', type:'انشاء -تجهيز', value:2000000, progress:100, year:2022, duration:'9أشهر', notes:'' },
+  { id:4, name:'الربط الالكتروني', loc:'مستشفى الرين', partner:'ملهي بن سلامة بن سعيدان', type:'عيني', value:1000000, progress:100, year:2023, duration:'6أشهر', notes:'' },
+  { id:5, name:'عيادة الأمومة', loc:'القصر مول', partner:'شركة دار الأركان', type:'انتفاع', value:2376000, progress:100, year:2023, duration:'3سنوات', notes:'' },
+  { id:6, name:'تدريب', loc:'نطاق القويعية', partner:'ملهي بن سلامة بن سعيدان', type:'تدريب', value:350000, progress:100, year:2023, duration:'6أشهر', notes:'' },
+  { id:7, name:'مركز الأحمدية', loc:'نطاق الرياض', partner:'مؤسسة الأمير أحمد بن عبدالعزيز الخيرية', type:'انتفاع', value:48000000, progress:100, year:2021, duration:'10 سنوات', notes:'' },
+  { id:8, name:'عيادات ومركز للكلى', loc:'م. القويعية', partner:'سلمان بن جماز السحيمي', type:'إنشاء وتجهيز', value:70000000, progress:70, year:2021, duration:'سنتين', notes:'' },
+  { id:9, name:'م.أسنان - كلى', loc:'نطاق الرياض', partner:'عبدالعزيز بن محمد القاسم', type:'إنشاء وتجهيز', value:44000000, progress:100, year:2021, duration:'أنتفاع', notes:'' },
+  { id:10, name:'مركز الربوة', loc:'نطاق الرياض', partner:'شركة العثيم للاستثمار', type:'انتفاع 3 سنوات 994م', value:11928000, progress:100, year:2022, duration:'أنتفاع+تم التمديد', notes:'' },
+  { id:11, name:'برج الكلى', loc:'مدينة الملك سعود', partner:'مزنة المطوع', type:'إنشاء100 سرير', value:40000000, progress:12, year:2022, duration:'3سنوات', notes:'' },
+  { id:12, name:'مراكز رعاية', loc:'نطاق الرياض', partner:'صندوق الوقف الصحي', type:'تطوير 11 مركز', value:55000000, progress:100, year:2022, duration:'سنتين', notes:'' },
+  // Page 2
+  { id:13, name:'تهيئة غرفة الأشعة المقطعية وسعة الطاقة الكهربائية', loc:'م. الحريق', partner:'فاعل خير', type:'تطوير', value:300000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:14, name:'أرض السليمانية', loc:'م.الدلم', partner:'محمد عثمان الخنين', type:'أرض 9400م', value:0, progress:100, year:2018, duration:'تم التقالها لملاك الصحة', notes:'' },
+  { id:15, name:'مركز نعجان', loc:'م.الدلم', partner:'المهندس عبدالعزيز الدمخ', type:'تبرع بتكلفة الإيجار', value:165000, progress:100, year:2018, duration:'3سنوات', notes:'' },
+  { id:16, name:'تجهيزات وأعمال مدنية', loc:'م.الدلم', partner:'مؤسسة عبدالرحمن الهليل', type:'تطوير', value:1000000, progress:100, year:2018, duration:'6أشهر', notes:'' },
+  { id:17, name:'مركز نعجان', loc:'م.الدلم', partner:'عبدالله محمدالفملاس', type:'إنشاءوتجهيز', value:3500000, progress:75, year:2021, duration:'سنتين', notes:'' },
+  { id:18, name:'مبنى عيادات', loc:'م.وادي الدواسر', partner:'على مبارك آل مسن', type:'إنشاء', value:7000000, progress:0, year:2024, duration:'سنتين', notes:'' },
+  { id:19, name:'مبنى عيادات', loc:'م.الحريق', partner:'سمو الأميرة شيخة الهزاني', type:'إنشاء', value:6825678, progress:20, year:2024, duration:'سنتين', notes:'' },
+  { id:20, name:'مبنى الكلى', loc:'م.وادي الدواسر', partner:'ماجد اللويمي', type:'إنشاء', value:7000000, progress:75, year:2023, duration:'3سنوات', notes:'' },
+  { id:21, name:'وحدة الأورام', loc:'م.الملك خالدالخرج', partner:'خالد الغانم', type:'إنشاء 10 أسرة', value:2500000, progress:100, year:2021, duration:'سنة', notes:'' },
+  { id:22, name:'القيادة والتحكم', loc:'م.الملك سلمان', partner:'خالد الغانم', type:'تجهيز', value:154000, progress:100, year:2021, duration:'3أشهر', notes:'' },
+  { id:23, name:'توسعة بنك الدم', loc:'م.حوطة بني تميم', partner:'محمد العسكر', type:'إنشاء', value:90000, progress:100, year:2024, duration:'6أشهر', notes:'' },
+  { id:24, name:'تأثيث مناطق الانتظار', loc:'م.الملك خالد الخرج', partner:'مجموعة صالح العسكر', type:'تجهيز', value:147000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:25, name:'أجهزة كلى', loc:'منشآت التجمع', partner:'جمعية كلانا', type:'66جهاز', value:4950000, progress:100, year:2023, duration:'سنة', notes:'' },
+  { id:26, name:'الرعاية المتكاملة', loc:'منشآت التجمع', partner:'أحسان- جمعية عناية', type:'توفير أجهزة للمرضى', value:1000000, progress:100, year:2023, duration:'سنة', notes:'' },
+  // Page 3
+  { id:27, name:'أجهزة كلى', loc:'م.الأفلاج', partner:'الماجد الخيرية -رحماء', type:'8أجهزة وكراسي', value:657000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:28, name:'أجهزة كلى', loc:'م.الأفلاج', partner:'الضحيان -رحماء', type:'8أجهزة', value:656000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:29, name:'تطوير كلى', loc:'م.الدلم', partner:'عبدالرحمن الهليل الخيرية', type:'تطوير الكلى', value:600000, progress:100, year:2023, duration:'6أشهر', notes:'' },
+  { id:30, name:'الرعاية العاجلة', loc:'م.حوطة بني تميم', partner:'عبداللطيف الششري', type:'إعادة ترميم وتأهيل', value:200000, progress:100, year:2023, duration:'سنة', notes:'' },
+  { id:31, name:'توفير مستلزمات', loc:'منشآت التجمع', partner:'مؤسسة الجميع الخيرية', type:'مستلزمات 100 حالة للعيون', value:115600, progress:100, year:2023, duration:'سنة', notes:'' },
+  { id:32, name:'جهاز قارئ أشعة', loc:'م.اليمامة بالخرج', partner:'الوقف الخيري لعائلة ال فواز وال جمعة', type:'توفير جهاز', value:60000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:33, name:'تطوير قسم الطوارىء', loc:'م.الولادة والأطفال الخرج', partner:'شركة إهتمام العقارية', type:'تطوير', value:290000, progress:100, year:2023, duration:'3أشهر', notes:'' },
+  { id:34, name:'مبنى الطوارىء والادارة', loc:'م.الدلم', partner:'سعد بن غنيم', type:'إنشاء وتجهيز', value:2700000, progress:100, year:2018, duration:'3سنوات', notes:'' },
+  { id:35, name:'رخصة الدفاع المدني', loc:'م.الإيمان', partner:'محمد العسكر', type:'أستخراج رخصة للبرج', value:40000, progress:100, year:2022, duration:'6أشهر', notes:'' },
+  { id:36, name:'مبنى كلى', loc:'م.الأفلاج', partner:'إبراهيم الرشود', type:'إنشائي', value:5125000, progress:100, year:2020, duration:'3سنوات', notes:'' },
+  { id:37, name:'أجهزة كلى', loc:'م.المزاحمية', partner:'الضحيان الخيرية', type:'8أجهزة كلى', value:456000, progress:100, year:2022, duration:'6أشهر', notes:'' },
+  { id:38, name:'أستحدات 32 سرير', loc:'م.الرعاية المديدة', partner:'الضحيان الخيرية', type:'تمديدات للغازات الطبية', value:1500000, progress:100, year:2022, duration:'سنة', notes:'' },
+  { id:39, name:'توفير عربات جولف', loc:'منشآت التجمع', partner:'جمعية كفو', type:'6عربات جولف', value:200000, progress:100, year:2021, duration:'3أشهر', notes:'' },
+  { id:40, name:'توفير موظفين', loc:'منشآت التجمع', partner:'جمعية كفو', type:'29 موظفة', value:8352000, progress:100, year:2021, duration:'6سنوات', notes:'' },
+  // Page 4
+  { id:41, name:'مبادرات', loc:'منشآت التجمع', partner:'جمعية مكارم', type:'سقيا-وجبات-ضيافة فعاليات ومبادرات الإسكان', value:17311000, progress:100, year:2021, duration:'6سنوات', notes:'' },
+  { id:42, name:'مبنى الكلى', loc:'م.المزاحمية', partner:'ملهي بن سلامة بن سعيدان', type:'إنشاء وتجهيز', value:25000000, progress:0, year:0, duration:'سنتين', notes:'لم يبدأ' },
+  { id:43, name:'مركز صحي المثاة', loc:'الرين', partner:'ملهي بن سلامة بن سعيدان', type:'إنشاء وتجهيز', value:5800000, progress:0, year:0, duration:'سنتين', notes:'لم يبدأ' },
+  { id:44, name:'توسعة طوارى', loc:'م.وادي الدواسر', partner:'شركة رست القابضة', type:'إنشائي', value:1500000, progress:0, year:2026, duration:'سنة', notes:'' },
+  { id:45, name:'توفير تجهيزات طبية', loc:'م.وادي الدواسر', partner:'شركة رست القابضة', type:'تجهيزات العيون- وأجهزة أخرى', value:2200000, progress:0, year:2026, duration:'6أشهر', notes:'' },
+  // Page 5
+  { id:46, name:'العيادات الخارجية', loc:'مدينة الملك سعود الطبية', partner:'منصة أحسان', type:'ترميم العيادات', value:20000000, progress:0, year:2026, duration:'9أشهر', notes:'' },
+  { id:47, name:'معالجة قوائم الانتظار', loc:'مدينة الملك سعود', partner:'رحماء -منصة أحسان', type:'قوائم انتظار العمليات', value:4000000, progress:0, year:2026, duration:'3أشهر', notes:'' },
+  { id:48, name:'العيادات الخارجية', loc:'م.حوطة بني تميم', partner:'زيد بن إبراهيم الخميس', type:'إنشاء وتجهيز', value:11700000, progress:0, year:2026, duration:'سنتين', notes:'' },
+  { id:49, name:'مركز السكر -توسعة الطواري-عيادات اسنان -سيارة أسعاف', loc:'م.القويعية', partner:'شركة موشيكو عجلان واخوانه للتعدين', type:'إنشاء وتجهيز', value:20000000, progress:0, year:2026, duration:'3سنوات', notes:'' },
+];
+
+let nextId = 50;
+let editingId = null;
+
+// Blocked projects
+const blockedProjects = [
+  { name:'ترميم مبنى المختبر', loc:'م.الإيمان', partner:'شركة القصيبي', type:'إعادة تأهيل', reason:'متعثر من قبل الشركة' },
+  { name:'توسعة مبنى الكلى', loc:'م.الروضة', partner:'محمد المبارك', type:'توسعة', reason:'متعثر لعدم التوقيع مع مكتب هندسي' },
+  { name:'تشغيل مركز صحي البريدة', loc:'صحة المجتمع', partner:'شركة العثيم للاستثمار', type:'تشغيل', reason:'عدم التشغيل' },
+  { name:'معالجة قوائم الانتظار', loc:'مدينة الملك سعود', partner:'احسان -رحماء', type:'معالجة القوائم', reason:'ينتظر التوجيه للبدء' },
+];
+
+// ========== NAVIGATION ==========
+const pages = { dashboard: 'لوحة التحكم', projects: 'قائمة المشاريع', blocked: 'المشاريع المتعثرة', users: 'إدارة المستخدمين', reports: 'التقارير' };
+const subs = { dashboard: 'نظرة عامة على جميع المشاريع', projects: 'إدارة وتتبع جميع مشاريع الشراكة', blocked: 'المشاريع التي تواجه تحديات في التنفيذ', users: 'إدارة صلاحيات المستخدمين', reports: 'تقارير وإحصاءات المشاريع' };
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = pages[name];
+  document.getElementById('pageSubtitle').textContent = subs[name];
+  if (name === 'projects') renderProjects();
+  if (name === 'blocked') renderBlocked();
+  if (name === 'reports') renderReports();
+}
+
+// ========== DASHBOARD ==========
+function initDashboard() {
+  updateStats();
+  renderBarChart();
+  renderDonut();
+  renderRecentTable();
+  renderBlocked();
+  renderReports();
+  renderProjects();
+}
+
+function updateStats() {
+  const done = projects.filter(p => p.progress === 100).length;
+  const partial = projects.filter(p => p.progress > 0 && p.progress < 100).length;
+  const zero = projects.filter(p => p.progress === 0).length;
+  document.getElementById('stat-total').textContent = projects.length;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-progress').textContent = partial;
+  document.getElementById('stat-blocked').textContent = zero;
+}
+
+function renderBarChart() {
+  const groups = [
+    { label: 'ص1', val: projects.slice(0,12).reduce((s,p)=>s+p.value,0) },
+    { label: 'ص2', val: projects.slice(12,26).reduce((s,p)=>s+p.value,0) },
+    { label: 'ص3', val: projects.slice(26,40).reduce((s,p)=>s+p.value,0) },
+    { label: 'ص4', val: projects.slice(40,45).reduce((s,p)=>s+p.value,0) },
+    { label: 'ص5', val: projects.slice(45).reduce((s,p)=>s+p.value,0) },
+  ];
+  const max = Math.max(...groups.map(g=>g.val));
+  const c = document.getElementById('barChart');
+  c.innerHTML = groups.map(g => {
+    const pct = max ? Math.round(g.val/max*100) : 0;
+    const mil = (g.val/1000000).toFixed(1);
+    return `<div class="bar-col">
+      <div class="bar-val">${mil}م</div>
+      <div class="bar-fill" style="height:${pct}%"></div>
+      <div class="bar-label">${g.label}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDonut() {
+  const done = projects.filter(p => p.progress === 100).length;
+  const partial = projects.filter(p => p.progress > 0 && p.progress < 100).length;
+  const zero = projects.filter(p => p.progress === 0).length;
+  const total = projects.length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  const circ = 314;
+  const doneOff = circ - (circ * done / total);
+  document.getElementById('donutDone').style.strokeDashoffset = doneOff;
+  document.getElementById('donutPct').textContent = pct + '%';
+  document.getElementById('leg-done').textContent = done;
+  document.getElementById('leg-partial').textContent = partial;
+  document.getElementById('leg-zero').textContent = zero;
+}
+
+function renderRecentTable() {
+  const recent = [...projects].slice(-8).reverse();
+  const tbody = document.getElementById('recentTableBody');
+  tbody.innerHTML = recent.map(p => {
+    const pc = progressClass(p.progress);
+    return `<tr>
+      <td><div class="project-name">${p.name}</div></td>
+      <td>${p.partner}</td>
+      <td class="value-cell">${fmtNum(p.value)}</td>
+      <td>
+        <div class="progress-bar"><div class="progress-fill ${pc}" style="width:${p.progress}%"></div></div>
+        <div class="progress-label ${pc}">${p.progress}%</div>
+      </td>
+      <td><span class="badge badge-blue">${p.type}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== PROJECTS TABLE ==========
+function renderProjects() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const fp = document.getElementById('filterProgress')?.value || '';
+  const ft = document.getElementById('filterType')?.value || '';
+
+  let filtered = projects.filter(p => {
+    const matchSearch = !search || p.name.includes(search) || p.partner.includes(search) || p.loc.includes(search);
+    let matchProg = true;
+    if (fp === '100') matchProg = p.progress === 100;
+    else if (fp === '0') matchProg = p.progress === 0;
+    else if (fp === 'partial') matchProg = p.progress > 0 && p.progress < 100;
+    const matchType = !ft || p.type.includes(ft);
+    return matchSearch && matchProg && matchType;
+  });
+
+  const tbody = document.getElementById('projectsTableBody');
+  const total = filtered.reduce((s, p) => s + p.value, 0);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="icon">🔍</div><h3>لا توجد نتائج</h3><p>جرب تغيير معايير البحث</p></div></td></tr>`;
+  } else {
+    const canEdit = currentUser && currentUser.role !== 'viewer';
+    tbody.innerHTML = filtered.map((p, i) => {
+      const pc = progressClass(p.progress);
+      return `<tr>
+        <td style="color:var(--text-muted);font-size:12px">${i+1}</td>
+        <td><div class="project-name">${p.name}</div></td>
+        <td><div class="project-loc">${p.loc}</div></td>
+        <td>${p.partner}</td>
+        <td><span class="badge badge-blue">${p.type}</span></td>
+        <td class="value-cell">${fmtNum(p.value)}</td>
+        <td>
+          <div class="progress-bar"><div class="progress-fill ${pc}" style="width:${p.progress}%"></div></div>
+          <div class="progress-label ${pc}">${p.progress}%</div>
+        </td>
+        <td>${p.year || '-'}</td>
+        <td>${p.duration || '-'}</td>
+        <td>${canEdit ? `<div class="action-btns">
+          <button class="icon-btn edit" onclick="editProject(${p.id})" title="تعديل">✏️</button>
+          ${currentUser.role === 'admin' ? `<button class="icon-btn del" onclick="deleteProject(${p.id})" title="حذف">🗑️</button>` : ''}
+        </div>` : '-'}</td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('grandTotal').textContent = fmtNum(total) + ' ريال';
+}
+
+function filterProjects() { renderProjects(); }
+
+// ========== BLOCKED ==========
+function renderBlocked() {
+  const grid = document.getElementById('blockedGrid');
+  grid.innerHTML = blockedProjects.map(b => `
+    <div class="blocked-card">
+      <div class="blocked-tag"><span style="font-size:20px">⚠️</span></div>
+      <div class="blocked-name">${b.name}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${b.loc} · ${b.partner}</div>
+      <span class="blocked-reason">${b.reason}</span>
+      <div class="blocked-meta">
+        <span>📁 ${b.type}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== REPORTS ==========
+function renderReports() {
+  const total = projects.reduce((s,p)=>s+p.value,0);
+  const avg = projects.length ? Math.round(projects.reduce((s,p)=>s+p.progress,0)/projects.length) : 0;
+  const insha = projects.filter(p=>p.type.includes('إنشاء')||p.type.includes('تجهيز')).length;
+  document.getElementById('rep-total-val').textContent = fmtNum(total);
+  document.getElementById('rep-avg').textContent = avg + '%';
+  document.getElementById('rep-insha').textContent = insha;
+
+  const top10 = [...projects].sort((a,b)=>b.value-a.value).slice(0,10);
+  const maxV = top10[0]?.value || 1;
+  const c = document.getElementById('top10Report');
+  c.innerHTML = top10.map(p => `
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--text);font-weight:600">${p.name}</span>
+        <span style="color:var(--primary-light);font-weight:700">${fmtNum(p.value)} ريال</span>
+      </div>
+      <div style="background:var(--border);border-radius:99px;height:8px;overflow:hidden">
+        <div style="height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--primary));width:${Math.round(p.value/maxV*100)}%;transition:width 0.5s"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== MODAL ==========
+function openModal(id = null) {
+  editingId = id;
+  const modal = document.getElementById('modalOverlay');
+  const title = document.getElementById('modalTitle');
+  if (id) {
+    const p = projects.find(x=>x.id===id);
+    title.textContent = 'تعديل المشروع';
+    document.getElementById('f-name').value = p.name;
+    document.getElementById('f-loc').value = p.loc;
+    document.getElementById('f-partner').value = p.partner;
+    document.getElementById('f-type').value = p.type;
+    document.getElementById('f-value').value = p.value;
+    document.getElementById('f-progress').value = p.progress;
+    document.getElementById('f-year').value = p.year;
+    document.getElementById('f-duration').value = p.duration;
+    document.getElementById('f-notes').value = p.notes;
+  } else {
+    title.textContent = 'إضافة مشروع جديد';
+    ['f-name','f-loc','f-partner','f-value','f-progress','f-year','f-duration','f-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-type').value = 'إنشائي';
+  }
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function saveProject() {
+  const name = document.getElementById('f-name').value.trim();
+  const loc = document.getElementById('f-loc').value.trim();
+  const partner = document.getElementById('f-partner').value.trim();
+  if (!name || !loc || !partner) { notify('يرجى ملء الحقول المطلوبة', 'error'); return; }
+
+  const data = {
+    name, loc, partner,
+    type: document.getElementById('f-type').value,
+    value: parseFloat(document.getElementById('f-value').value) || 0,
+    progress: Math.min(100, Math.max(0, parseInt(document.getElementById('f-progress').value) || 0)),
+    year: parseInt(document.getElementById('f-year').value) || 0,
+    duration: document.getElementById('f-duration').value,
+    notes: document.getElementById('f-notes').value,
+  };
+
+  if (editingId) {
+    const idx = projects.findIndex(p=>p.id===editingId);
+    projects[idx] = { ...projects[idx], ...data };
+    notify('تم تحديث المشروع بنجاح ✅', 'success');
+  } else {
+    projects.push({ id: nextId++, ...data });
+    notify('تمت إضافة المشروع بنجاح ✅', 'success');
+  }
+
+  closeModal();
+  updateStats();
+  renderProjects();
+  renderDonut();
+  renderBarChart();
+  renderRecentTable();
+}
+
+function editProject(id) { openModal(id); }
+
+function deleteProject(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا المشروع؟')) return;
+  projects = projects.filter(p=>p.id!==id);
+  renderProjects();
+  updateStats();
+  notify('تم حذف المشروع', 'error');
+}
+
+// ========== HELPERS ==========
+function progressClass(p) {
+  if (p === 100) return 'green';
+  if (p > 0) return 'amber';
+  return 'red';
+}
+
+function fmtNum(n) {
+  if (!n) return '0';
+  return n.toLocaleString('ar-SA');
+}
+
+function notify(msg, type = '') {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.className = 'notification show ' + type;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Enter key login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
+});
+</script>
+</body>
+</html>
